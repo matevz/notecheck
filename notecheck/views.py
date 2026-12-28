@@ -39,10 +39,14 @@ def get_questions_answers(submission_abstract: Submission, lang: str) -> ([], []
             questions.append( { "svg": s, "answers": [answers[i]] } )
     elif isinstance(submission, IntervalSubmission):
         for i, p in enumerate(submission.get_pitch_pairs()):
+            # The hidden bar line still resets accidentals in LilyPond.
+            pitch2 = p[1].to_lilypond()
+            if p[0].pitch == p[1].pitch and p[0].accs and not p[1].accs:
+                pitch2 += "!"
             lilysrc = "{{ \\omit Score.TimeSignature \\clef {clefname} {pitch1}1 \\omit Score.BarLine {pitch2}1 }}".format(
                 clefname=submission.get_clef(ex, i).lower(),
                 pitch1=p[0].to_lilypond(),
-                pitch2=p[1].to_lilypond()
+                pitch2=pitch2
             )
             s = generate_svg(lilysrc)
             questions.append( { "svg": s, "answers": [answers[i]] } )
